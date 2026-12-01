@@ -6,19 +6,20 @@ I was curious to see whether I could achieve comparable results with n8n. I want
 
 I also added some elements that were not present in the previous workflow.
 
+![Workflow overview](screenshots/workflow-overview.png)
+
 ## **What the workflow does**
 
 * Collects news from several RSS feeds.  
 * Identifies newly announced funding rounds and filters out irrelevant news, historical references, intentions, etc.  
 * Researches missing or conflicting information using an AI agent with access to web search, page retrieval and database lookup tools.  
-* Extracts structured data about companies, funding rounds and participating investors.  
+* Extracts structured data about companies, funding rounds and participating investors and validates it.
 * Matches companies and investors against existing database entities.  
-* Validates the extracted data against the actual sources.  
 * Stores accepted records in the database and sends problematic cases for manual review.
 
 ## **Some architectural decisions**
 
-Not everything here is agentic. Some things just need to be deterministic. I essentially copied the architecture and deicsions from our previously implemented pipeline.
+Not everything here is agentic. Some things just need to be deterministic. Here are some decisions in the workflow:
 
 | Decision | Reasoning |
 | ----- | ----- |
@@ -26,7 +27,7 @@ Not everything here is agentic. Some things just need to be deterministic. I ess
 | Deterministic entity resolution first | If an entity can be reliably identified by its domain or other identity attributes, there is no need to involve an LLM. |
 | Source-specific evidence | The fact that an LLM provides a source and a quote doesn't necessarily mean that the quote exists in that particular source. |
 | Two layers of validation | I use both deterministic and LLM validation depending on the task. |
-| Manual review | Currently, I haven't figured out a reliable way to completely bypass humans. |
+| Manual review | We still need humans to judge the corner cases. |
 | Database-backed processing state | Tracking failed executions not to miss anything. |
 
 I used JavaScript for more complex deterministic logic and PostgreSQL for data persistence and processing state management. n8n itself is primarily used as an orchestration layer.
@@ -89,4 +90,4 @@ The database functions and lookup dependencies are not included in the current e
 
 ## **Development**
 
-I built this workflow with AI-assisted coding, applying much of what I've learned over the past few years working on AI data pipelines, particularly regarding data quality, entity resolution, evaluation and validation. However, I can explain all this code :)
+I built this workflow with AI-assisted coding, applying much of what I've learned over the past few years working on AI data pipelines, particularly regarding data quality, entity resolution, evaluation and validation.
